@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WRG System Roadmap</title>
+    <style>
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background: #0f172a;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        
+        .container {
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #334155;
+            box-sizing: border-box;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #f8fafc;
+            font-size: 2.2em;
+            margin: 0 0 40px 0;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+        
+        .timeline-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            padding: 0 40px;
+        }
+        
+        .timeline-wrapper {
+            position: relative;
+            width: 100%;
+            height: 400px;
+        }
+
+        .date-axis {
+            position: absolute;
+            width: 100%;
+            top: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+        }
+        
+        .date-line {
+            position: absolute;
+            top: 25px;
+            left: 20px;
+            right: 20px;
+            height: 6px;
+            background: linear-gradient(to right, #3b82f6, #6366f1, #8b5cf6);
+            border-radius: 3px;
+        }
+        
+        .tick-mark {
+            position: absolute;
+            top: 20px;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 16px;
+            background: #f8fafc;
+            border-radius: 2px;
+            z-index: 3;
+        }
+        
+        .date-marker {
+            position: relative;
+            background: #1e293b;
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 2px solid #3b82f6;
+            color: #e2e8f0;
+            font-size: 1.1em;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        
+        .date-marker.current {
+            background: #3b82f6;
+            color: white;
+            border-color: #1d4ed8;
+            transform: scale(1.1);
+        }
+        
+        .milestones-container {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        .milestone {
+            position: absolute;
+            width: 23%;
+            top: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .milestone:hover {
+            transform: translateY(-5px) translateX(-50%);
+            z-index: 10;
+        }
+        
+        .milestone-connector {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 80px;
+            background: #475569;
+            border-radius: 2px;
+        }
+        
+        .milestone-circle {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4em;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+            border: 3px solid #1e293b;
+            z-index: 5;
+            transition: all 0.3s ease;
+        }
+
+        .milestone:hover .milestone-circle {
+            background: linear-gradient(135deg, #6366f1, #3b82f6);
+            transform: scale(1.1) translateX(-45%);
+        }
+        
+        .milestone-content {
+            background: #334155;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 1px solid #475569;
+            text-align: center;
+            width: 100%;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .milestone-content:hover {
+            background: #3f4a5a;
+            border-color: #3b82f6;
+        }
+        
+        /* --- MODIFIED CSS FOR TEXT COLOR --- */
+        .milestone-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #f8fafc; /* White text */
+            line-height: 1.3;
+            margin-bottom: 15px;
+        }
+
+        .milestone-date {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #cbd5e1; /* Light grey text */
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .milestone-duration {
+            background: #1e293b;
+            color: #94a3b8; /* Light grey text */
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            font-weight: 600;
+            border: 1px solid #475569;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+        /* --- END OF MODIFIED CSS --- */
+
+        .milestone-details {
+            text-align: left;
+            color: #cbd5e1;
+            font-size: 0.9em;
+            line-height: 1.5;
+            padding: 0 5px;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            margin-top: 0;
+            transition: all 0.4s ease-out;
+        }
+
+        .milestone-content:hover .milestone-details {
+            opacity: 1;
+            max-height: 150px;
+            margin-top: 15px;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        /* Keep status indicator colors */
+        .status-completed .status-indicator { background: #4ade80; }
+        .status-current .status-indicator { background: #60a5fa; }
+        .status-upcoming .status-indicator { background: #94a3b8; }
+        
+        .timeline-progress {
+            text-align: center;
+            font-size: 1em;
+            color: #64748b;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WRG System Roadmap</h1>
+        
+        <div class="timeline-container">
+            <div class="timeline-wrapper">
+                <div class="date-axis">
+                    <div class="date-marker">July 2025</div>
+                    <div class="date-marker current">August 2025</div>
+                    <div class="date-marker">September 2025</div>
+                </div>
+                <div class="date-line"></div>
+
+                <div class="tick-mark" style="left: 15%;"></div>
+                <div class="tick-mark" style="left: 42%;"></div>
+                <div class="tick-mark" style="left: 65%;"></div>
+                <div class="tick-mark" style="left: 88%;"></div>
+
+                <div class="milestones-container">
+                    <div class="milestone" style="left: 15%;">
+                        <div class="milestone-connector"></div>
+                        <div class="milestone-circle">1</div>
+                        <div class="milestone-content">
+                            <div class="milestone-title">Core Engine & Backend Dev</div>
+                            <div class="milestone-date status-completed">
+                                <span class="status-indicator"></span>
+                                <span>July 1 - July 26</span>
+                            </div>
+                            <div class="milestone-duration">4 Weeks</div>
+                            <div class="milestone-details">
+                                Built the foundational backend, implemented the core analysis pipeline, developed key image processing tools, and enabled DOCX/CSV report generation.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="milestone" style="left: 42%;">
+                        <div class="milestone-connector"></div>
+                        <div class="milestone-circle">2</div>
+                        <div class="milestone-content">
+                            <div class="milestone-title">Advanced Features & Testing</div>
+                            <div class="milestone-date status-current">
+                                <span class="status-indicator"></span>
+                                <span>Aug 5 - Aug 16</span>
+                            </div>
+                            <div class="milestone-duration">2 Weeks</div>
+                            <div class="milestone-details">
+                               Implement and integrate Smart Image Splitting for large images. Conduct comprehensive end-to-end testing of the entire workflow to identify and fix bugs.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="milestone" style="left: 65%;">
+                        <div class="milestone-connector"></div>
+                        <div class="milestone-circle">3</div>
+                        <div class="milestone-content">
+                            <div class="milestone-title">Optimization & Demo Prep</div>
+                             <div class="milestone-date status-upcoming">
+                                <span class="status-indicator"></span>
+                                <span>Aug 19 - Aug 30</span>
+                            </div>
+                            <div class="milestone-duration">2 Weeks</div>
+                            <div class="milestone-details">
+                                Refine system performance and AI prompts based on test results. Complete technical documentation and prepare for the final system demo.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="milestone" style="left: 88%;">
+                        <div class="milestone-connector"></div>
+                        <div class="milestone-circle">4</div>
+                        <div class="milestone-content">
+                            <div class="milestone-title">API Packaging & Handover</div>
+                            <div class="milestone-date status-upcoming">
+                                <span class="status-indicator"></span>
+                                <span>Sep 8 - Sep 12</span>
+                            </div>
+                            <div class="milestone-duration">1 Week</div>
+                            <div class="milestone-details">
+                                Package the entire system into a well-defined API. Deliver the final, stable API to Ren for downstream integration and application.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="timeline-progress">Q3 2025 Implementation</div>
+    </div>
+</body>
+</html>
